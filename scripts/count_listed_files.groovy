@@ -9,16 +9,31 @@ import groovy.json.JsonOutput
 import com.boomi.execution.ExecutionUtil
 
 /**
- * Counts actual file documents returned by Boomi Disk v2 (LIST) or SFTP v2 (QUERY).
- * - Ignores subdirectory entries if the connector metadata flags them.
- * - Optionally filters by wildcard pattern in Dynamic Process Property DPP_FILTER (default: "*").
- * - Writes the final integer count to Dynamic Process Property: DPP_FILE_COUNT.
- * - Outputs a single small JSON summary document for clean inspection in Test mode.
+ * Counts files returned by:
+ * - Legacy SFTP (GET): counts documents directly without loading file payloads into memory.
+ * - Disk v2 (LIST) / SFTP v2 (QUERY): parses metadata JSON, skips directories, and applies DPP_FILTER.
  *
- * Note: If a directory has 0 files, Disk v2 LIST / SFTP v2 QUERY returns 0 documents
- * and this script will not run; therefore, always initialize DPP_FILE_COUNT = "0"
- * BEFORE calling the connector.
+ * Writes final count to Dynamic Process Property: DPP_FILE_COUNT.
  */
+
+String locType = ExecutionUtil.getDynamicProcessProperty("DPP_LOC_TYPE")
+locType = (locType != null) ? locType.trim().toUpperCase() : ""
+
+int docCount = dataContext.getDataCount()
+
+// Fast, low-memory path for Legacy SFTP (GET) where connector already filtered files
+if (locType == "SFTP_LEGACY") {
+    ExecutionUtil.setDynamicProcessProperty("DPP_FILE_COUNT", String.valueOf(docCount), false)
+    String summaryJson = JsonOutput.toJson([
+        fileCount: docCount,
+        mode     : "SFTP_LEGACY_DOC_COUNT"
+    ])
+    dataContext.storeStream(
+        new ByteArrayInputStream(summaryJson.getBytes("UTF-8")),
+        new Properties()
+    )
+    return
+}
 
 String filterPattern = ExecutionUtil.getDynamicProcessProperty("DPP_FILTER")
 if (filterPattern == null || filterPattern.trim().isEmpty()) {
@@ -34,14 +49,15 @@ int skippedDirs = 0
 int skippedFilter = 0
 def slurper = new JsonSlurper()
 
-for (int i = 0; i < dataContext.getDataCount(); i++) {
+for (int i = 0; i < docCount; i++) {
     InputStream is = dataContext.getStream(i)
-    String raw = is.getText("UTF-8")?.trim()
+    String raw = is.getText("UTF-8")
+    raw = (raw != null) ? raw.trim() : ""
 
     boolean isDir = false
     String fileName = null
 
-    if (raw && raw.startsWith("{")) {
+    if (raw.startsWith("{")) {
         try {
             def parsed = slurper.parseText(raw)
             if (parsed instanceof Map) {
