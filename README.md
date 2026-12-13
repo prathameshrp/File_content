@@ -1,0 +1,30 @@
+# Boomi Daily File Count Monitoring Report (SFTP & Disk)
+
+Reference guides, templates, and scripts for building a config-driven Boomi Integration process that scans configured SFTP and Disk directories, aggregates file counts, highlights threshold breaches, and sends a daily HTML report.
+
+> **Security Note:** This repository intentionally contains **only generic templates, guides, and scripts**. Never commit internal hostnames, IP addresses, directory paths, usernames, passwords, or real email addresses.
+
+---
+
+## Contents
+
+- [`docs/implementation_plan.md`](docs/implementation_plan.md) — Architecture diagram, locked-in design decisions, and 6-chunk roadmap.
+- [`docs/chunk1_mail_imap_setup.md`](docs/chunk1_mail_imap_setup.md) — Complete Chunk 1 guide: workspace setup, `Mail (IMAP)` connection fields, `Set Properties` (left vs. right panel), `Dynamic Operation Properties`, and HTML email test.
+- [`templates/chunk1_test_email.html`](templates/chunk1_test_email.html) — Sample HTML email body for Chunk 1 testing.
+
+---
+
+## Key Architecture Notes & Boomi Gotchas
+
+1. **4-Node Molecule vs. Local Disk Directories:**
+   - In a multi-node Molecule, only **one** node executes a scheduled process run.
+   - `Disk v2` works seamlessly for **shared storage (NFS/EFS/NAS)** mounted identically across all nodes.
+   - If a directory lives only on the local disk of a specific Linux server, scan that server over **`SFTP v2`** instead of `Disk v2`.
+2. **Never Use `GET` Just to Count Files:**
+   - Standard `Get` downloads entire file contents into Atom memory (risking OutOfMemory errors on large files) and risks deleting files if *"Delete files after reading"* is enabled.
+   - Always use **`Disk v2` (`LIST`)** and **`SFTP v2` (`QUERY`)** for read-only metadata listing.
+3. **Config-Driven Multi-Server Pattern:**
+   - Maintain a single JSON location list (`locationName`, `type`, `connectionKey`, `directory`, `filter`, `threshold`, `enabled`).
+   - Use a **`Route`** shape on `connectionKey` for your distinct SFTP Connections, then merge back into one shared counting/aggregation path. Adding or removing a directory becomes a 1-line config change.
+4. **Resilient Per-Location Error Handling:**
+   - Wrap each directory scan in **`Try/Catch`** so an unreachable SFTP server or missing folder records an `ERROR` row in the HTML table instead of aborting the entire daily report.
