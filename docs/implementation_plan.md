@@ -40,12 +40,12 @@ flowchart LR
 - **Boomi Components:** `Disk v2` (`LIST`), `Set Properties` / `Data Process` to capture file count.
 - **Visible Result:** Process runs on DEV Atom and logs (or emails) the exact file count for 1 real directory.
 
-### Chunk 3: Scan 1 SFTP Directory (Read-Only) (CURRENT)
+### Chunk 3: Scan 1 SFTP Directory (Read-Only) (COMPLETED)
 - **Goal:** Connect to 1 SFTP server with username/password and count files without downloading payloads or deleting files.
 - **Boomi Components:** `SFTP v2` (`QUERY`) Connection & Operation, dynamic directory & filter properties.
 - **Visible Result:** Process runs and outputs the real file count from 1 SFTP directory.
 
-### Chunk 4: Multi-Location Config, Routing & Aggregation
+### Chunk 4: Multi-Location Config, Routing & Aggregation (CURRENT)
 - **Goal:** Scan all configured Disk and SFTP directories from a single maintainable list, with error handling so one unreachable server does not abort the whole report.
 - **Boomi Components:** Config JSON (`Message` shape), `Data Process` (Split), `Flow Control` (Run each document individually), `Process Call` subprocess (`Route` + `Try/Catch`), and aggregation into a single JSON array.
 - **Visible Result:** Test run scans multiple Disk + SFTP paths and produces one combined JSON summary containing `locationName`, `path`, `fileCount`, `threshold`, `percentOfThreshold`, and `status` (`OK` / `WARNING` / `ERROR`).

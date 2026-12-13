@@ -12,7 +12,13 @@ Reference guides, templates, and scripts for building a config-driven Boomi Inte
 - [`docs/chunk1_mail_imap_setup.md`](docs/chunk1_mail_imap_setup.md) — Chunk 1 guide: workspace setup, `Mail (IMAP)` connection fields, `Set Properties`, `Dynamic Operation Properties`, and HTML email test.
 - [`docs/chunk2_disk_v2_setup.md`](docs/chunk2_disk_v2_setup.md) — Chunk 2 guide: read-only `Disk v2 (LIST)` file count scan with 0-file branch handling.
 - [`docs/chunk3_sftp_v2_setup.md`](docs/chunk3_sftp_v2_setup.md) — Chunk 3 guide: read-only `SFTP v2 (QUERY)` file count scan.
-- [`scripts/count_listed_files.groovy`](scripts/count_listed_files.groovy) — Groovy 2.4 script for `Data Process` to count files from `Disk v2 (LIST)` / `SFTP v2 (QUERY)` metadata.
+- [`docs/chunk4_multi_location_setup.md`](docs/chunk4_multi_location_setup.md) — Chunk 4 guide: config-driven multi-location routing, `Try/Catch`, and JSON aggregation.
+- [`config/locations_example.json`](config/locations_example.json) — Example JSON location config schema (`locationName`, `type`, `connectionKey`, `directory`, `filter`, `threshold`, `enabled`).
+- [`scripts/split_enabled_locations.groovy`](scripts/split_enabled_locations.groovy) — Splits config JSON array into 1 document per enabled location.
+- [`scripts/parse_location_config.groovy`](scripts/parse_location_config.groovy) — Sets per-location `DPP_*` properties and resets counters.
+- [`scripts/scan_disk_directory.groovy`](scripts/scan_disk_directory.groovy) — Read-only Java NIO Disk directory counter with wildcard filter support.
+- [`scripts/count_listed_files.groovy`](scripts/count_listed_files.groovy) — Groovy 2.4 script for `Data Process` to count files from `Disk v2 (LIST)` / `SFTP v2 (QUERY)` metadata (with wildcard filtering).
+- [`scripts/append_location_result.groovy`](scripts/append_location_result.groovy) — Calculates `% of threshold` and status (`OK`/`WARNING`/`ERROR`) and appends to `DPP_ALL_RESULTS_JSON`.
 - [`templates/chunk1_test_email.html`](templates/chunk1_test_email.html) — Sample HTML email body for Chunk 1 testing.
 
 ---

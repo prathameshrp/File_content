@@ -1,0 +1,38 @@
+[
+  {
+    "locationName": "Sample Disk Inbound",
+    "type": "DISK",
+    "connectionKey": "DISK",
+    "directory": "/tmp/test_inbound",
+    "filter": "*",
+    "threshold": 50,
+    "enabled": true
+  },
+  {
+    "locationName": "Sample Disk CSV Only",
+    "type": "DISK",
+    "connectionKey": "DISK",
+    "directory": "/tmp/test_csv",
+    "filter": "*.csv",
+    "threshold": null,
+    "enabled": true
+  },
+  {
+    "locationName": "Sample SFTP Server 1 - Orders",
+    "type": "SFTP",
+    "connectionKey": "SFTP_SERVER_1",
+    "directory": "/inbound/orders",
+    "filter": "*.xml",
+    "threshold": 25,
+    "enabled": true
+  },
+  {
+    "locationName": "Sample Disabled Entry",
+    "type": "SFTP",
+    "connectionKey": "SFTP_SERVER_2",
+    "directory": "/inbound/archive",
+    "filter": "*",
+    "threshold": 100,
+    "enabled": false
+  }
+]
