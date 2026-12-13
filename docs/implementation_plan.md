@@ -35,12 +35,12 @@ flowchart LR
 - **Boomi Components:** Folder structure, Process (`PROC_Daily_File_Count_Monitor`), `Message` shape (sample HTML), `Set Properties`, `Mail (IMAP)` Connection & Operation (`SEND`).
 - **Visible Result:** You click **Test** in Boomi Build and receive a formatted HTML test email in your inbox.
 
-### Chunk 2: Scan 1 Disk Directory (Read-Only) (CURRENT)
+### Chunk 2: Scan 1 Disk Directory (Read-Only) (COMPLETED)
 - **Goal:** Count files in a single Linux directory without downloading file contents or deleting files.
 - **Boomi Components:** `Disk v2` (`LIST`), `Set Properties` / `Data Process` to capture file count.
 - **Visible Result:** Process runs on DEV Atom and logs (or emails) the exact file count for 1 real directory.
 
-### Chunk 3: Scan 1 SFTP Directory (Read-Only)
+### Chunk 3: Scan 1 SFTP Directory (Read-Only) (CURRENT)
 - **Goal:** Connect to 1 SFTP server with username/password and count files without downloading payloads or deleting files.
 - **Boomi Components:** `SFTP v2` (`QUERY`) Connection & Operation, dynamic directory & filter properties.
 - **Visible Result:** Process runs and outputs the real file count from 1 SFTP directory.
