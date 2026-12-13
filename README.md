@@ -9,7 +9,9 @@ Reference guides, templates, and scripts for building a config-driven Boomi Inte
 ## Contents
 
 - [`docs/implementation_plan.md`](docs/implementation_plan.md) — Architecture diagram, locked-in design decisions, and 6-chunk roadmap.
-- [`docs/chunk1_mail_imap_setup.md`](docs/chunk1_mail_imap_setup.md) — Complete Chunk 1 guide: workspace setup, `Mail (IMAP)` connection fields, `Set Properties` (left vs. right panel), `Dynamic Operation Properties`, and HTML email test.
+- [`docs/chunk1_mail_imap_setup.md`](docs/chunk1_mail_imap_setup.md) — Chunk 1 guide: workspace setup, `Mail (IMAP)` connection fields, `Set Properties`, `Dynamic Operation Properties`, and HTML email test.
+- [`docs/chunk2_disk_v2_setup.md`](docs/chunk2_disk_v2_setup.md) — Chunk 2 guide: read-only `Disk v2 (LIST)` file count scan with 0-file branch handling.
+- [`scripts/count_listed_files.groovy`](scripts/count_listed_files.groovy) — Groovy 2.4 script for `Data Process` to count files from `Disk v2 (LIST)` / `SFTP v2 (QUERY)` metadata.
 - [`templates/chunk1_test_email.html`](templates/chunk1_test_email.html) — Sample HTML email body for Chunk 1 testing.
 
 ---

@@ -30,12 +30,12 @@ flowchart LR
 
 ## Chunk-by-Chunk Roadmap
 
-### Chunk 1: Workspace Setup & Email Sanity Check (CURRENT)
+### Chunk 1: Workspace Setup & Email Sanity Check (COMPLETED)
 - **Goal:** Verify you can build, test, and send an HTML email from your DEV Atom.
 - **Boomi Components:** Folder structure, Process (`PROC_Daily_File_Count_Monitor`), `Message` shape (sample HTML), `Set Properties`, `Mail (IMAP)` Connection & Operation (`SEND`).
 - **Visible Result:** You click **Test** in Boomi Build and receive a formatted HTML test email in your inbox.
 
-### Chunk 2: Scan 1 Disk Directory (Read-Only)
+### Chunk 2: Scan 1 Disk Directory (Read-Only) (CURRENT)
 - **Goal:** Count files in a single Linux directory without downloading file contents or deleting files.
 - **Boomi Components:** `Disk v2` (`LIST`), `Set Properties` / `Data Process` to capture file count.
 - **Visible Result:** Process runs on DEV Atom and logs (or emails) the exact file count for 1 real directory.
