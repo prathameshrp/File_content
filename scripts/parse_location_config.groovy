@@ -21,20 +21,25 @@ def slurper = new JsonSlurper()
 for (int i = 0; i < dataContext.getDataCount(); i++) {
     InputStream is = dataContext.getStream(i)
     Properties props = dataContext.getProperties(i)
-    String raw = is.getText("UTF-8")?.trim()
+    String raw = is.getText("UTF-8")
+    raw = (raw != null) ? raw.trim() : ""
 
     def item = slurper.parseText(raw)
 
-    String locName = (item.locationName ?: "Unnamed Location").toString().trim()
-    String locType = (item.type ?: "DISK").toString().trim().toUpperCase()
-    String connKey = (item.connectionKey ?: locType).toString().trim()
-    String dir     = (item.directory ?: "").toString().trim()
-    String filter  = (item.filter != null && !item.filter.toString().trim().isEmpty())
-                        ? item.filter.toString().trim()
-                        : "*"
-    String threshold = (item.threshold != null && !item.threshold.toString().trim().isEmpty())
-                        ? item.threshold.toString().trim()
-                        : defaultThresholdStr
+    String locName = (item.locationName != null) ? item.locationName.toString().trim() : "Unnamed Location"
+    String locType = (item.type != null) ? item.type.toString().trim().toUpperCase() : "DISK"
+    String connKey = (item.connectionKey != null) ? item.connectionKey.toString().trim() : locType
+    String dir     = (item.directory != null) ? item.directory.toString().trim() : ""
+
+    String filter = "*"
+    if (item.filter != null && !item.filter.toString().trim().isEmpty()) {
+        filter = item.filter.toString().trim()
+    }
+
+    String threshold = defaultThresholdStr
+    if (item.threshold != null && !item.threshold.toString().trim().isEmpty()) {
+        threshold = item.threshold.toString().trim()
+    }
 
     ExecutionUtil.setDynamicProcessProperty("DPP_LOC_NAME", locName, false)
     ExecutionUtil.setDynamicProcessProperty("DPP_LOC_TYPE", locType, false)
