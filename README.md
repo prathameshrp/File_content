@@ -13,9 +13,13 @@ Reference guides, templates, and scripts for building a config-driven Boomi Inte
 - [`docs/chunk2_disk_v2_setup.md`](docs/chunk2_disk_v2_setup.md) — Chunk 2 guide: read-only `Disk v2 (LIST)` file count scan with 0-file branch handling.
 - [`docs/chunk3_sftp_v2_setup.md`](docs/chunk3_sftp_v2_setup.md) — Chunk 3 guide: read-only `SFTP v2 (QUERY)` file count scan.
 - [`docs/chunk4_multi_location_setup.md`](docs/chunk4_multi_location_setup.md) — Chunk 4 guide (JSON config approach): routing, `Try/Catch`, and JSON aggregation.
-- [`docs/chunk4_crt_and_legacy_sftp_guide.md`](docs/chunk4_crt_and_legacy_sftp_guide.md) — **Recommended Chunk 4 refactor:** Cross Reference Table (`CRT_Monitored_Locations`) loop + reusing existing legacy `SFTP` connections.
+- [`docs/chunk4_crt_and_legacy_sftp_guide.md`](docs/chunk4_crt_and_legacy_sftp_guide.md) — Cross Reference Table (`CRT_Monitored_Locations`) setup + reusing existing legacy `SFTP` connections.
+- [`docs/chunk4_crt_grouped_architecture.md`](docs/chunk4_crt_grouped_architecture.md) — **Optimized Chunk 4:** Single CRT read loop + single-pass Disk scan + grouped SFTP scan (plus batching trade-off analysis).
 - [`config/crt_monitored_locations_example.csv`](config/crt_monitored_locations_example.csv) — CSV template to import into `CRT_Monitored_Locations`.
 - [`config/locations_example.json`](config/locations_example.json) — Example JSON location config schema.
+- [`scripts/collect_crt_row.groovy`](scripts/collect_crt_row.groovy) — Collects each enabled CRT row into `DPP_CRT_ROWS_JSON` during the CRT loop.
+- [`scripts/scan_all_disk_locations.groovy`](scripts/scan_all_disk_locations.groovy) — Scans **all** `DISK` paths from `DPP_CRT_ROWS_JSON` in a single execution.
+- [`scripts/split_sftp_rows.groovy`](scripts/split_sftp_rows.groovy) — Emits `SFTP` rows sorted/grouped by `connectionKey`.
 - [`scripts/init_crt_scan_props.groovy`](scripts/init_crt_scan_props.groovy) — Normalizes CRT row `DPP_*` properties and resets counters in `Pr_Sub_B469`.
 - [`scripts/increment_row_num.groovy`](scripts/increment_row_num.groovy) — Clears `DPP_LOC_NAME` and increments `DPP_ROW_NUM` for the CRT loop.
 - [`scripts/split_enabled_locations.groovy`](scripts/split_enabled_locations.groovy) — Splits config JSON array into 1 document per enabled location.
