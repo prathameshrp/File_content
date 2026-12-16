@@ -84,7 +84,7 @@ This is the consolidated, from-start blueprint combining:
         - `DPP_DISPLAY_COUNT` -> `fileCount`
         - `DPP_ROW_STYLE` -> `rowStyle`
       - *(Why `Map` instead of `Message` for JSON? `Map` automatically escapes quotes, backslashes, and newlines inside error messages!)*
-   4. **`Add to Cache`** (`CACHE_Scan_Results`) -> **`Stop`**.
+   4. **`Add to Cache`** (`CACHE_Scan_Results`). *(Note: `Add to Cache` is a terminal shape in Boomi—no `Stop` shape is needed after it.)*
 
 ---
 
@@ -110,8 +110,10 @@ This is the consolidated, from-start blueprint combining:
    3. **`Decision`** (`More CRT Rows?`): `DPP_PROCESS_NAME` `Not Equal To` Static *(empty)*
       - **`False`** -> **`Stop`** *(All rows scanned! Boomi now executes Main Branch 2.)*
       - **`True`** -> **`Decision`** (`Is Enabled?`): `DPP_ENABLED` `Not Equal To` Static `false`
-        - **`True`:** **`Process Call`** (`Pr_Sub_B469`, Wait = **Checked**, Abort if fails = **Unchecked**) -> connect to Step 4.
-        - **`False`:** connect directly to Step 4.
+        - **`True`:** Add a **`Branch`** (`Number of Branches`: `2`):
+          - **Sub-Branch 1:** **`Process Call`** (`Pr_Sub_B469`, Wait = **Checked**, Abort if fails = **Unchecked**). *(Because `Pr_Sub_B469` ends at `Add to Cache` without `Return Documents`, `Process Call` has no outgoing arrow—this `Branch` runs it first and then moves to Sub-Branch 2!)*
+          - **Sub-Branch 2:** Connect directly to **Step 4** (`Increment DPP_ROW_NUM`).
+        - **`False`:** Connect directly to **Step 4** (`Increment DPP_ROW_NUM`).
    4. **Increment `DPP_ROW_NUM` (0-Script `Map` OR `increment_row_num.groovy`):**
       - *Low-code `Map` way:* `Message` (`1`) -> `Map` (`PROF_Dummy_FF` -> `PROF_Dummy_FF`) using **Map Function `Numeric -> Math Add`** (`Get DPP_ROW_NUM` + `Static 1` -> `Set DPP_ROW_NUM`).
       - *Or keep `increment_row_num.groovy` if you prefer 1 shape without dummy profiles.*
