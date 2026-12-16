@@ -84,7 +84,8 @@ This is the consolidated, from-start blueprint combining:
         - `DPP_DISPLAY_COUNT` -> `fileCount`
         - `DPP_ROW_STYLE` -> `rowStyle`
       - *(Why `Map` instead of `Message` for JSON? `Map` automatically escapes quotes, backslashes, and newlines inside error messages!)*
-   4. **`Add to Cache`** (`CACHE_Scan_Results`). *(Note: `Add to Cache` is a terminal shape in Boomi—no `Stop` shape is needed after it.)*
+   4. **`Set Properties`** (`Mark Cache Populated`): set `DPP_HAS_RESULTS` = Static: `true` (so Branch 2 knows at least 1 row is in the cache).
+   5. **`Add to Cache`** (`CACHE_Scan_Results`). *(Note: `Add to Cache` is a terminal shape in Boomi—no `Stop` shape is needed after it.)*
 
 ---
 
@@ -92,6 +93,7 @@ This is the consolidated, from-start blueprint combining:
 
 1. **`Start`** (`No Data`) -> **`Set Properties`** (`Init Globals`):
    - `DPP_ROW_NUM` = Static: `1`
+   - `DPP_HAS_RESULTS` = Static: `false`
    - `DPP_MAIL_FROM` / `DPP_MAIL_TO` / `DPP_MAIL_SUBJECT`
 
 2. **`Branch`** (`Number of Branches`: `2`):
@@ -120,7 +122,10 @@ This is the consolidated, from-start blueprint combining:
       - **Drag output arrow BACK to `Clear Row Name`!**
 
    #### Main Branch 2 (Build Final HTML Email from Document Cache — 0 Scripts!)
-   1. **`Retrieve from Cache`** (`CACHE_Scan_Results`):
+   1. **`Decision`** (`Any Rows Cached?`): `DPP_HAS_RESULTS` `Equal To` Static `true`
+      - **`False` (0 rows scanned / cache empty):** `Message` shape (`No enabled locations found to scan today.`) -> connect to `Mail (IMAP)` -> **`Stop`** *(prevents `Retrieve from Cache` from failing on an empty cache!)*.
+      - **`True`:** Continue to step 2 below.
+   2. **`Retrieve from Cache`** (`CACHE_Scan_Results`):
       - **Retrieve:** **`All Documents`**
       - **Fail if no documents:** **Unchecked**
    2. **`Message`** shape (`Build HTML Table Rows`):
