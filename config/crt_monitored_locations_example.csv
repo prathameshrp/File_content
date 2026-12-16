@@ -2,5 +2,5 @@ RowNum,ProcessName,Type,ConnectionKey,Directory,Filter,Threshold,Enabled
 1,Proc_Orders_Inbound,DISK,DISK,/tmp/test_inbound,*,50,true
 2,Proc_Logs_Cleanup,DISK,DISK,/tmp/test_logs,*.log,100,true
 3,Proc_VendorA_Orders,SFTP_LEGACY,SFTP_MQFTP_mqm,/inbound/orders,*.xml,25,true
-4,Proc_VendorA_Invoices,SFTP_LEGACY,SFTP_MQFTP_mqm,/inbound/invoices,*.csv,,true
+4,Proc_VendorA_Invoices,SFTP_LEGACY,SFTP_MQFTP_mqm,/inbound/invoices,*.csv,50,true
 5,Proc_Disabled_Sample,SFTP_LEGACY,SFTP_SERVER_2,/inbound/archive,*,100,false

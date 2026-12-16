@@ -42,15 +42,11 @@ This is the consolidated, from-start blueprint combining:
 
 1. **`Start`** (`Data Passthrough`)
 
-2. **`Set Properties`** (`Reset Scan Defaults`):
+2. **`Set Properties`** (`Reset Scan Defaults` — only 1 shape needed since `Filter` and `Threshold` are always populated in CRT!):
    - `DPP_FILE_COUNT` = Static: `0`
    - `DPP_STATUS` = Static: `OK`
    - `DPP_ERROR_MSG` = Static: *(empty)*
    - `DPP_ROW_STYLE` = Static: *(empty)*
-   - **Important:** Before `Branch`, ensure `DPP_FILTER` and `DPP_THRESHOLD` aren't blank (so `Greater Than` never compares against an empty string!):
-     - `Decision` (`DPP_FILTER` Equal To Static *(empty)*) -> True: `Set Properties` (`DPP_FILTER = "*"`)
-     - `Decision` (`DPP_THRESHOLD` Equal To Static *(empty)*) -> True: `Set Properties` (`DPP_THRESHOLD = DPP_DEFAULT_THRESHOLD`)
-     *(Or just run `init_crt_scan_props.groovy` if you prefer 1 shape instead of 2 `Decision` shapes.)*
 
 3. **`Branch`** (`Number of Branches`: `2`):
 
@@ -96,7 +92,6 @@ This is the consolidated, from-start blueprint combining:
 
 1. **`Start`** (`No Data`) -> **`Set Properties`** (`Init Globals`):
    - `DPP_ROW_NUM` = Static: `1`
-   - `DPP_DEFAULT_THRESHOLD` = Static: `100`
    - `DPP_MAIL_FROM` / `DPP_MAIL_TO` / `DPP_MAIL_SUBJECT`
 
 2. **`Branch`** (`Number of Branches`: `2`):
