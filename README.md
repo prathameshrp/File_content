@@ -14,7 +14,9 @@ Reference guides, templates, and scripts for building a config-driven Boomi Inte
 - [`docs/chunk3_sftp_v2_setup.md`](docs/chunk3_sftp_v2_setup.md) — Chunk 3 guide: read-only `SFTP v2 (QUERY)` file count scan.
 - [`docs/chunk4_multi_location_setup.md`](docs/chunk4_multi_location_setup.md) — Chunk 4 guide (JSON config approach): routing, `Try/Catch`, and JSON aggregation.
 - [`docs/chunk4_crt_and_legacy_sftp_guide.md`](docs/chunk4_crt_and_legacy_sftp_guide.md) — Cross Reference Table (`CRT_Monitored_Locations`) setup + reusing existing legacy `SFTP` connections.
-- [`docs/chunk4_crt_grouped_architecture.md`](docs/chunk4_crt_grouped_architecture.md) — **Optimized Chunk 4:** Single CRT read loop + single-pass Disk scan + grouped SFTP scan (plus batching trade-off analysis).
+- [`docs/end_to_end_crt_and_cache_guide.md`](docs/end_to_end_crt_and_cache_guide.md) — **Final Low-Code Blueprint:** CRT loop + kept Disk NIO script + Document Cache (`CACHE_Scan_Results`) + zero-script HTML email (`Process Name | Mount Location | File Count`).
+- [`docs/chunk4_crt_grouped_architecture.md`](docs/chunk4_crt_grouped_architecture.md) — Alternative single-pass Disk + grouped SFTP architecture notes.
+- [`config/prof_scan_result_example.json`](config/prof_scan_result_example.json) — Sample JSON to import `PROF_ScanResult_JSON` for Document Cache.
 - [`config/crt_monitored_locations_example.csv`](config/crt_monitored_locations_example.csv) — CSV template to import into `CRT_Monitored_Locations`.
 - [`config/locations_example.json`](config/locations_example.json) — Example JSON location config schema.
 - [`scripts/collect_crt_row.groovy`](scripts/collect_crt_row.groovy) — Collects each enabled CRT row into `DPP_CRT_ROWS_JSON` during the CRT loop.

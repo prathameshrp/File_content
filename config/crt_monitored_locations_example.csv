@@ -1,6 +1,6 @@
-RowNum,LocationName,Type,ConnectionKey,Directory,Filter,Threshold,Enabled
-1,Sample Disk Tmp,DISK,DISK,/tmp/test_inbound,*,50,true
-2,Sample Disk Logs,DISK,DISK,/tmp/test_logs,*.log,100,true
-3,Sample SFTP Server 1 - Out,SFTP_LEGACY,SFTP_SERVER_1,/inbound/orders,*.xml,25,true
-4,Sample SFTP Server 1 - Inv,SFTP_LEGACY,SFTP_SERVER_1,/inbound/invoices,*.csv,,true
-5,Sample Disabled Row,SFTP_LEGACY,SFTP_SERVER_2,/inbound/archive,*,100,false
+RowNum,ProcessName,Type,ConnectionKey,Directory,Filter,Threshold,Enabled
+1,Proc_Orders_Inbound,DISK,DISK,/tmp/test_inbound,*,50,true
+2,Proc_Logs_Cleanup,DISK,DISK,/tmp/test_logs,*.log,100,true
+3,Proc_VendorA_Orders,SFTP_LEGACY,SFTP_MQFTP_mqm,/inbound/orders,*.xml,25,true
+4,Proc_VendorA_Invoices,SFTP_LEGACY,SFTP_MQFTP_mqm,/inbound/invoices,*.csv,,true
+5,Proc_Disabled_Sample,SFTP_LEGACY,SFTP_SERVER_2,/inbound/archive,*,100,false
