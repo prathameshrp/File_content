@@ -74,18 +74,17 @@ This is the consolidated, from-start blueprint combining:
         - **`False`:** `Set Properties`:
           - `DPP_DISPLAY_COUNT` = `DPP_FILE_COUNT`
           - `DPP_ROW_STYLE` = Static *(empty)*
-   2. *(All 3 paths merge into)* **`Message`** shape (`Seed Dummy Doc`): text `1` (ensures a valid 1-doc input enters the Map even if SFTP returned 0 docs!).
+   2. *(All 3 paths merge into)* **`Message`** shape (`Seed Dummy Doc`): text `{1}` where `{1}` = `Dynamic Process Property: DPP_ROW_NUM` (ensures a valid 1-doc input enters the Map even if SFTP returned 0 docs!).
    3. **`Map`** shape (`MAP_Build_ScanResult_JSON`):
       - **Source Profile:** `PROF_Dummy_FF` | **Target Profile:** `PROF_ScanResult_JSON`
+      - Connect **`dummy` (Source) -> `rowNum` (Target)** directly (having at least 1 Source-to-Target link guarantees Boomi outputs 1 JSON document!).
       - Use **Map Function -> `Properties -> Get Process Property`** (`Dynamic Process Property`) to map:
-        - `DPP_ROW_NUM` -> `rowNum`
         - `DPP_PROCESS_NAME` -> `processName`
         - `DPP_DIR` -> `mountLocation`
         - `DPP_DISPLAY_COUNT` -> `fileCount`
         - `DPP_ROW_STYLE` -> `rowStyle`
       - *(Why `Map` instead of `Message` for JSON? `Map` automatically escapes quotes, backslashes, and newlines inside error messages!)*
-   4. **`Set Properties`** (`Mark Cache Populated`): set `DPP_HAS_RESULTS` = Static: `true` (so Branch 2 knows at least 1 row is in the cache).
-   5. **`Add to Cache`** (`CACHE_Scan_Results`). *(Note: `Add to Cache` is a terminal shape in Boomi—no `Stop` shape is needed after it.)*
+   4. **`Return Documents`** shape right after `MAP_Build_ScanResult_JSON`. *(Returning the JSON doc to the Main Process ensures `Add to Cache` and `Retrieve from Cache` run in the **exact same process scope** and gives `Process Call` an outgoing arrow!)*
 
 ---
 
@@ -112,9 +111,10 @@ This is the consolidated, from-start blueprint combining:
    3. **`Decision`** (`More CRT Rows?`): `DPP_PROCESS_NAME` `Not Equal To` Static *(empty)*
       - **`False`** -> **`Stop`** *(All rows scanned! Boomi now executes Main Branch 2.)*
       - **`True`** -> **`Decision`** (`Is Enabled?`): `DPP_ENABLED` `Not Equal To` Static `false`
-        - **`True`:** Add a **`Branch`** (`Number of Branches`: `2`):
-          - **Sub-Branch 1:** **`Process Call`** (`Pr_Sub_B469`, Wait = **Checked**, Abort if fails = **Unchecked**). *(Because `Pr_Sub_B469` ends at `Add to Cache` without `Return Documents`, `Process Call` has no outgoing arrow—this `Branch` runs it first and then moves to Sub-Branch 2!)*
-          - **Sub-Branch 2:** Connect directly to **Step 4** (`Increment DPP_ROW_NUM`).
+        - **`True`:** **`Process Call`** (`Pr_Sub_B469`, Wait = **Checked**, Abort if fails = **Unchecked**). *(Because `Pr_Sub_B469` ends with `Return Documents`, `Process Call` has a normal outgoing arrow!)*
+          - Connect `Process Call` -> **`Branch`** (`Number of Branches`: `2`):
+            - **Sub-Branch 1:** **`Set Properties`** (`DPP_HAS_RESULTS` = Static: `true`) -> **`Add to Cache`** (`CACHE_Scan_Results`).
+            - **Sub-Branch 2:** Connect directly to **Step 4** (`Increment DPP_ROW_NUM`).
         - **`False`:** Connect directly to **Step 4** (`Increment DPP_ROW_NUM`).
    4. **Increment `DPP_ROW_NUM` (0-Script `Map` OR `increment_row_num.groovy`):**
       - *Low-code `Map` way:* `Message` (`1`) -> `Map` (`PROF_Dummy_FF` -> `PROF_Dummy_FF`) using **Map Function `Numeric -> Math Add`** (`Get DPP_ROW_NUM` + `Static 1` -> `Set DPP_ROW_NUM`).
