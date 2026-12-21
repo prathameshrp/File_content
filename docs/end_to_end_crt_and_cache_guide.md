@@ -66,11 +66,11 @@ This is the consolidated, from-start blueprint combining:
    1. **`Decision`** (`Did Scan Error?`): `DPP_STATUS` `Equal To` Static `ERROR`
       - **`True`:** `Set Properties`:
         - `DPP_DISPLAY_COUNT`: Parameter 1 = Static `ERROR: `, Parameter 2 = `DPP_ERROR_MSG`
-        - `DPP_ROW_STYLE` = Static `background-color:#fde8e8;color:#991b1b;`
+        - `DPP_ROW_STYLE` = Static `background-color:#fde8e8;`
       - **`False`:** **`Decision`** (`Count > Threshold?`): `DPP_FILE_COUNT` **`Greater Than`** `DPP_THRESHOLD`
         - **`True`:** `Set Properties`:
           - `DPP_DISPLAY_COUNT` = `DPP_FILE_COUNT`
-          - `DPP_ROW_STYLE` = Static `background-color:#fef08a;color:#854d0e;font-weight:bold;`
+          - `DPP_ROW_STYLE` = Static `background-color:#fef08a;font-weight:bold;`
         - **`False`:** `Set Properties`:
           - `DPP_DISPLAY_COUNT` = `DPP_FILE_COUNT`
           - `DPP_ROW_STYLE` = Static *(empty)*
@@ -133,7 +133,7 @@ This is the consolidated, from-start blueprint combining:
       - **Combine documents into a single message:** **CHECKED**
       - **Message:**
         ```html
-        <tr style="{4}"><td>{1}</td><td>{2}</td><td>{3}</td></tr>
+        <tr><td>{1}</td><td>{2}</td><td style="{4}">{3}</td></tr>
         ```
       - **Variables (JSON Profile -> `PROF_ScanResult_JSON`):**
         - `{1}` = `processName`
