@@ -30,6 +30,7 @@ Reference guides, templates, and scripts for building a config-driven Boomi Inte
 - [`scripts/count_listed_files.groovy`](scripts/count_listed_files.groovy) — Groovy 2.4 script for `Data Process` to count files from `Disk v2 (LIST)` / `SFTP v2 (QUERY)` metadata (with wildcard filtering).
 - [`scripts/append_location_result.groovy`](scripts/append_location_result.groovy) — Calculates `% of threshold` and status (`OK`/`WARNING`/`ERROR`) and appends to `DPP_ALL_RESULTS_JSON`.
 - [`templates/chunk1_test_email.html`](templates/chunk1_test_email.html) — Sample HTML email body for Chunk 1 testing.
+- [`templates/final_report_preview.html`](templates/final_report_preview.html) — Sample final HTML report preview (`Process Name | Mount Location | File Count`, with threshold breach and error highlighting).
 
 ---
 
