@@ -74,7 +74,7 @@ This is the consolidated, from-start blueprint combining:
         - **`False`:** `Set Properties`:
           - `DPP_DISPLAY_COUNT` = `DPP_FILE_COUNT`
           - `DPP_ROW_STYLE` = Static *(empty)*
-   2. *(All 3 paths merge into)* **`Message`** shape (`Seed Dummy Doc`): text `{1}` where `{1}` = `Dynamic Process Property: DPP_ROW_NUM` (ensures a valid 1-doc input enters the Map even if SFTP returned 0 docs!).
+   2. *(All 3 paths merge into)* **`Message`** shape (`Seed Dummy Doc`): static text `ALL` (no variables needed — ensures 1 valid doc enters the Map even if SFTP returned 0 docs, and gives every cached row the shared index key `ALL` so `Retrieve from Cache` can pull all rows at once!).
    3. **`Map`** shape (`MAP_Build_ScanResult_JSON`):
       - **Source Profile:** `PROF_Dummy_FF` | **Target Profile:** `PROF_ScanResult_JSON`
       - Connect **`dummy` (Source) -> `rowNum` (Target)** directly (having at least 1 Source-to-Target link guarantees Boomi outputs 1 JSON document!).
@@ -126,9 +126,10 @@ This is the consolidated, from-start blueprint combining:
       - **`False` (0 rows scanned / cache empty):** `Message` shape (`No enabled locations found to scan today.`) -> connect to `Mail (IMAP)` -> **`Stop`** *(prevents `Retrieve from Cache` from failing on an empty cache!)*.
       - **`True`:** Continue to step 2 below.
    2. **`Retrieve from Cache`** (`CACHE_Scan_Results`):
-      - **Retrieve:** **`All Documents`**
+      - **Retrieve:** **`IDX_RowNum`** (or `All Documents` if available in your Boomi version)
+      - **Keys -> `rowNum` -> Parameter Value:** **`Static` = `ALL`** *(make sure "Enforce one index entry per document" is **unchecked** in `CACHE_Scan_Results` so all rows under `ALL` are returned!)*
       - **Fail if no documents:** **Unchecked**
-   2. **`Message`** shape (`Build HTML Table Rows`):
+   3. **`Message`** shape (`Build HTML Table Rows`):
       - **Combine documents into a single message:** **CHECKED**
       - **Message:**
         ```html
