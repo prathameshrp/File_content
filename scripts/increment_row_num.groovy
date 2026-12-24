@@ -19,6 +19,7 @@ try {
 
 ExecutionUtil.setDynamicProcessProperty("DPP_ROW_NUM", String.valueOf(current + 1), false)
 ExecutionUtil.setDynamicProcessProperty("DPP_LOC_NAME", "", false)
+ExecutionUtil.setDynamicProcessProperty("DPP_PROCESS_NAME", "", false)
 
 for (int i = 0; i < dataContext.getDataCount(); i++) {
     dataContext.storeStream(dataContext.getStream(i), dataContext.getProperties(i))
