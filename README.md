@@ -9,6 +9,7 @@ Reference guides, templates, and scripts for building a config-driven Boomi Inte
 ## Contents
 
 - [`docs/TECHNICAL_DOCUMENTATION.md`](docs/TECHNICAL_DOCUMENTATION.md) — **Complete Technical Documentation:** Architecture diagrams, component inventory, `DPP_*` reference, maintenance runbook, Extensions/Schedule deployment guide, and troubleshooting.
+- [`docs/fast_single_process_rebuild.md`](docs/fast_single_process_rebuild.md) — **Fastest Bulletproof Setup (1 Process, 0 Cache, 0 Maps):** Consolidated single-process rebuild for quick deployment.
 - [`docs/implementation_plan.md`](docs/implementation_plan.md) — Architecture diagram, locked-in design decisions, and 6-chunk roadmap.
 - [`docs/chunk1_mail_imap_setup.md`](docs/chunk1_mail_imap_setup.md) — Chunk 1 guide: workspace setup, `Mail (IMAP)` connection fields, `Set Properties`, `Dynamic Operation Properties`, and HTML email test.
 - [`docs/chunk2_disk_v2_setup.md`](docs/chunk2_disk_v2_setup.md) — Chunk 2 guide: read-only `Disk v2 (LIST)` file count scan with 0-file branch handling.
@@ -24,7 +25,8 @@ Reference guides, templates, and scripts for building a config-driven Boomi Inte
 - [`scripts/scan_all_disk_locations.groovy`](scripts/scan_all_disk_locations.groovy) — Scans **all** `DISK` paths from `DPP_CRT_ROWS_JSON` in a single execution.
 - [`scripts/split_sftp_rows.groovy`](scripts/split_sftp_rows.groovy) — Emits `SFTP` rows sorted/grouped by `connectionKey`.
 - [`scripts/init_crt_scan_props.groovy`](scripts/init_crt_scan_props.groovy) — Normalizes CRT row `DPP_*` properties and resets counters in `Pr_Sub_B469`.
-- [`scripts/increment_row_num.groovy`](scripts/increment_row_num.groovy) — Clears `DPP_LOC_NAME` and increments `DPP_ROW_NUM` for the CRT loop.
+- [`scripts/increment_row_num.groovy`](scripts/increment_row_num.groovy) — Clears `DPP_LOC_NAME` / `DPP_PROCESS_NAME` and increments `DPP_ROW_NUM` for the CRT loop.
+- [`scripts/format_and_append_row.groovy`](scripts/format_and_append_row.groovy) — Formats one HTML `<tr>` row (yellow cell highlight on threshold breach, soft red on error) and appends to `DPP_HTML_ROWS`.
 - [`scripts/split_enabled_locations.groovy`](scripts/split_enabled_locations.groovy) — Splits config JSON array into 1 document per enabled location.
 - [`scripts/parse_location_config.groovy`](scripts/parse_location_config.groovy) — Sets per-location `DPP_*` properties and resets counters.
 - [`scripts/scan_disk_directory.groovy`](scripts/scan_disk_directory.groovy) — Read-only Java NIO Disk directory counter with wildcard filter support.
