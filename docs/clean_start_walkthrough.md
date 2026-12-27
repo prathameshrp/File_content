@@ -40,6 +40,8 @@ Start with ONLY these 2 rows (edit leading `/` on Row 2 if needed after checking
 | `1` | `B168_process` | `DISK` | `DISK` | `/mnt/tc-msgbroker/protonwave/FluidTopic` | `*.zip` | `50` | `true` |
 | `2` | `B330_process` | `SFTP_LEGACY` | `SFTP_MFT_Legacy` | `/mnt/SiebelFS_UAT/AlfrescoAttachmentsOutput/Metadata` | `*.properties.xml` | `50` | `true` |
 
+> **Tip — Recursive Disk Scan:** In `Filter`, use `*.zip` for top-level files only, or prefix with `**/` (e.g. `**/*.zip` or `**/*`) on a `DISK` row to recursively count files inside all subdirectories! *(Do not use `**/` on a parent folder that contains `sent/` archives—point directly at `.../tmp` if counting staged files.)*
+
 ### 3B. Profiles & Document Cache
 1. **`PROF_Dummy_FF`:** Flat File Profile (Delimited, 1 element: `dummy`).
 2. **`PROF_ScanResult_JSON`:** JSON Profile imported from [`../config/prof_scan_result_example.json`](../config/prof_scan_result_example.json) (`rowNum`, `processName`, `mountLocation`, `fileCount`, `rowStyle`).
