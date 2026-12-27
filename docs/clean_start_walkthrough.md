@@ -64,14 +64,20 @@ Start with ONLY these 2 rows (edit leading `/` on Row 2 if needed after checking
    - `DPP_ROW_STYLE` = Static: *(empty)*
    - `DPP_DISPLAY_COUNT` = Static: `0`
 3. **`Branch`** (`2` branches):
-   - **Branch 1 (Scan Inside `Try/Catch`):**
-     - **`Try/Catch`** (`All Errors`, Retry `0`) -> **`Try`** -> **`Route`** (`Dynamic Process Property: DPP_CONN_KEY`):
-       - **`DISK`:** `Data Process` ([`../scripts/scan_disk_directory.groovy`](../scripts/scan_disk_directory.groovy), **`Groovy 2.4`**) -> **`Stop`**.
-       - **`SFTP_MFT_Legacy`:**
-         1. `Set Properties`: `Document Property -> Connectors -> SFTP -> Remote Directory` = `DPP_DIR`, `File Filter` = `DPP_FILTER`
-         2. `SFTP` Connector (`Action: GET`, Connection: existing `SFTP_MFT_Legacy`, Operation: `OP_SFTP_Legacy_Get_Count`)
-         3. `Data Process` ([`../scripts/count_listed_files.groovy`](../scripts/count_listed_files.groovy), **`Groovy 2.4`**) -> **`Stop`**.
+   - **Branch 1 (Scan Inside `Try/Catch` — Zero Redundancy!):**
+     - **`Try/Catch`** (`All Errors`, Retry `0`) -> **`Try`** -> **1 Shared `Set Properties` (`Set Target Directory & Filter`):**
+       - `Document Property -> Connectors -> Disk -> Directory` = `DPP_DIR` *(if using `Disk` Connector)*
+       - `Document Property -> Connectors -> Disk -> File Filter` = `DPP_FILTER`
+       - `Document Property -> Connectors -> SFTP -> Remote Directory` = `DPP_DIR`
+       - `Document Property -> Connectors -> SFTP -> File Filter` = `DPP_FILTER`
+       *(Safe to set both—Boomi connectors ignore properties for other connector types!)*
+     - Connect to **`Route`** (`Dynamic Process Property: DPP_CONN_KEY`):
+       - **`DISK`:** Either `Data Process` ([`../scripts/scan_disk_directory.groovy`](../scripts/scan_disk_directory.groovy), **`Groovy 2.4`**) -> **`Stop`** *(recommended for large `.zip` files—do NOT pass into `count_listed_files.groovy`)*, **OR** `Disk (Legacy)` Connector (`GET`, Delete = **UNCHECKED**, `Type = DISK_LEGACY`) -> connect to the shared Counter below.
+       - **`SFTP_MFT_Legacy`** *(and each additional SFTP key)*: **`SFTP` Connector** (`Action: GET`, existing `SFTP` Connection, shared `OP_SFTP_Legacy_Get_Count`) -> connect to the shared Counter below.
        - **`Default`:** `Exception` (`Unknown ConnectionKey: {1}`, `{1}` = `DPP_CONN_KEY`).
+     - **1 Shared Counter (All Connector branches merge here):**
+       - *1-shape script option:* **`Data Process`** ([`../scripts/count_listed_files.groovy`](../scripts/count_listed_files.groovy), **`Groovy 2.4`**) -> **`Stop`**.
+       - *0-script native option:* **`Message`** (`1` + `Enter`, **Combine = Checked**) -> **`Map`** (`PROF_CounterLine_FF` -> **`Count`** -> `Set DPP_FILE_COUNT`) -> **`Stop`**.
      - **`Catch`:** `Set Properties` (`DPP_STATUS` = Static `ERROR`, `DPP_ERROR_MSG` = `Document Property -> Meta Data -> Try/Catch Message`) -> **`Stop`**.
    - **Branch 2 (Highlight + Return JSON for Cache):**
      1. **`Decision`** (`Did Scan Error?`): `DPP_STATUS` `Equal To` Static `ERROR`

@@ -48,10 +48,11 @@ flowchart TD
     Reset --> SubBranch["Branch (2 Branches)"]
 
     SubBranch -->|Branch 1: Scan| TryCatch["Try/Catch (All Errors)"]
-    TryCatch -->|Try| Route{"Route by DPP_CONN_KEY"}
-    Route -->|DISK| DiskScan["Disk v2 (LIST) or scan_disk_directory.groovy"]
-    Route -->|SFTP Keys| SftpSet["Set Properties: SFTP Remote Directory & File Filter"]
-    SftpSet --> SftpConn["SFTP Connector (Action = Get) -> count_listed_files.groovy"]
+    TryCatch -->|Try| SetTarget["Set Properties: Disk & SFTP Directory and Filter"]
+    SetTarget --> Route{"Route by DPP_CONN_KEY"}
+    Route -->|DISK| DiskScan["scan_disk_directory.groovy -> Stop (or Disk Connector -> Shared Counter)"]
+    Route -->|SFTP Keys| SftpConn["SFTP Connector (Action = Get)"]
+    SftpConn --> SharedCount["Shared Counter: count_listed_files.groovy (or Message + Map Count) -> Stop"]
     Route -->|Default| ErrEx["Exception: Unknown ConnectionKey"]
     TryCatch -->|Catch| CatchSet["Set Properties: DPP_STATUS = ERROR, DPP_ERROR_MSG"]
 
