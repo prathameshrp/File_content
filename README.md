@@ -9,6 +9,7 @@ Reference guides, templates, and scripts for building a config-driven Boomi Inte
 ## Contents
 
 - [`docs/TECHNICAL_DOCUMENTATION.md`](docs/TECHNICAL_DOCUMENTATION.md) — **Complete Technical Documentation:** Architecture diagrams, component inventory, `DPP_*` reference, maintenance runbook, Extensions/Schedule deployment guide, and troubleshooting.
+- [`docs/clean_start_walkthrough.md`](docs/clean_start_walkthrough.md) — **Clean Start-to-Finish Walkthrough:** Subprocess + Document Cache rebuild starting with `B168_process` and `B330_process`.
 - [`docs/fast_single_process_rebuild.md`](docs/fast_single_process_rebuild.md) — **Fastest Bulletproof Setup (1 Process, 0 Cache, 0 Maps):** Consolidated single-process rebuild for quick deployment.
 - [`docs/implementation_plan.md`](docs/implementation_plan.md) — Architecture diagram, locked-in design decisions, and 6-chunk roadmap.
 - [`docs/chunk1_mail_imap_setup.md`](docs/chunk1_mail_imap_setup.md) — Chunk 1 guide: workspace setup, `Mail (IMAP)` connection fields, `Set Properties`, `Dynamic Operation Properties`, and HTML email test.
