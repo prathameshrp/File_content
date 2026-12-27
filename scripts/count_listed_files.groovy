@@ -9,8 +9,8 @@ import com.boomi.execution.ExecutionUtil
 /**
  * Counts files returned by Legacy SFTP (GET), Disk v2 (LIST), or SFTP v2 (QUERY).
  * - Compatible with BOTH Groovy 1.5 and Groovy 2.4 in Boomi (no external JSON imports).
- * - For SFTP / SFTP_LEGACY: counts documents directly without reading file payloads.
- * - For JSON metadata (Disk v2 / SFTP v2): skips directories and applies DPP_FILTER.
+ * - For Legacy SFTP / Legacy Disk (GET): counts documents directly without reading payloads.
+ * - For Disk v2 (LIST) / SFTP v2 (QUERY): parses metadata JSON, skips directories, and applies DPP_FILTER.
  * - Writes final count to DPP_FILE_COUNT and logs details to Boomi Process Log.
  */
 
@@ -22,10 +22,10 @@ locType = (locType != null) ? locType.trim().toUpperCase() : ""
 int docCount = dataContext.getDataCount()
 Properties outProps = (docCount > 0) ? dataContext.getProperties(0) : new Properties()
 
-if (locType.equals("SFTP_LEGACY") || locType.equals("SFTP")) {
+if (locType.equals("SFTP_LEGACY") || locType.equals("SFTP") || locType.equals("DISK_LEGACY")) {
     ExecutionUtil.setDynamicProcessProperty("DPP_FILE_COUNT", String.valueOf(docCount), false)
-    logger.info("count_listed_files: mode=SFTP_DOC_COUNT, fileCount=" + docCount)
-    String summary = "mode=SFTP_DOC_COUNT, fileCount=" + docCount
+    logger.info("count_listed_files: mode=LEGACY_DOC_COUNT, locType=" + locType + ", fileCount=" + docCount)
+    String summary = "mode=LEGACY_DOC_COUNT, locType=" + locType + ", fileCount=" + docCount
     dataContext.storeStream(new ByteArrayInputStream(summary.getBytes("UTF-8")), outProps)
 } else {
     String filterPattern = ExecutionUtil.getDynamicProcessProperty("DPP_FILTER")
