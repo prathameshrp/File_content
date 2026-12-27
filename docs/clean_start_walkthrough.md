@@ -99,7 +99,11 @@ Start with ONLY these 2 rows (edit leading `/` on Row 2 if needed after checking
 1. **`Start`** (`No Data`) -> **`Set Properties`** (`Init Globals` — keep `Persist` **UNCHECKED** on all!):
    - `DPP_ROW_NUM` = Static: `1`
    - `DPP_HAS_RESULTS` = Static: `false`
-   - `DPP_MAIL_FROM`, `DPP_MAIL_TO`, `DPP_MAIL_SUBJECT`
+   - `DPP_MAIL_FROM` = Static: `<your.email@company.com>`
+   - `DPP_MAIL_TO` = Static: `<your.email@company.com>`
+   - `DPP_MAIL_SUBJECT` (2 Parameters concatenated):
+     1. `Static`: `Daily File Count Monitoring Report - `
+     2. `Date/Time` -> `Current Date` -> Date Mask: `dd-MMM-yyyy` *(e.g. `28-Dec-2026`)*
 2. **`Branch`** (`2` branches):
    - **Branch 1 (CRT Loop):**
      1. **`Set Properties`** (`Clear Row Name` — loop-back target!): `DPP_PROCESS_NAME` = Static *(empty)*
@@ -121,7 +125,13 @@ Start with ONLY these 2 rows (edit leading `/` on Row 2 if needed after checking
         <tr><td style="border:1px solid #d0d7de;padding:8px 10px;">{1}</td><td style="border:1px solid #d0d7de;padding:8px 10px;font-family:monospace;">{2}</td><td style="border:1px solid #d0d7de;padding:8px 10px;{4}">{3}</td></tr>
         ```
         Variables (`JSON Profile -> PROF_ScanResult_JSON`): `{1}`=`processName`, `{2}`=`mountLocation`, `{3}`=`fileCount`, `{4}`=`rowStyle`.
-     3. **`Message`** (`Wrap Full HTML Email`, **Combine = Unchecked**): HTML from [`../templates/final_report_preview.html`](../templates/final_report_preview.html) with `{1}` (`Current Data`) inside `<tbody>{1}</tbody>`.
+     3. **`Message`** (`Wrap Full HTML Email`, **Combine = Unchecked**):
+        - Paste [`../templates/final_report_preview.html`](../templates/final_report_preview.html).
+        - Replace the timestamp text `2026-12-28 06:00:00 IST` with **`{2}`**.
+        - Replace the sample `<tr>...</tr>` rows inside `<tbody>...</tbody>` with **`{1}`**.
+        - **Variables:**
+          - `{1}` = `Current Data`
+          - `{2}` = `Date/Time` -> `Current Date` -> Date Mask: `dd-MMM-yyyy HH:mm:ss z`
      4. **`Mail (IMAP)`** (`SEND`, `OP_Mail_IMAP_Send_HTML`, `Dynamic Operation Properties`: `From=DPP_MAIL_FROM`, `To=DPP_MAIL_TO`, `Subject=DPP_MAIL_SUBJECT`) -> **`Stop`**.
 
 ---
