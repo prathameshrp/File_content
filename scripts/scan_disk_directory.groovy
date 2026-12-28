@@ -12,8 +12,10 @@ import com.boomi.execution.ExecutionUtil
 /**
  * Read-only local/shared Disk directory file counter.
  * - Compatible with BOTH Groovy 1.5 and Groovy 2.4 in Boomi.
- * - Reads DPP_DIR and DPP_FILTER (wildcard, e.g. "*" or "*.csv").
- * - Prefix DPP_FILTER with "**/" (e.g. "**/*.zip" or "**/*") to scan subdirectories recursively.
+ * - Reads DPP_DIR and DPP_FILTER:
+ *     - "*.pdf"     -> top-level directory only (depth 0)
+ *     - "*/*.pdf"   -> 1 subdirectory level below DPP_DIR only (depth 1)
+ *     - "**/*.pdf"  -> recursive across DPP_DIR and all subdirectories (depth 0+)
  * - Counts regular files only (ignores directory entries; prevents symlink loops).
  * - Writes result to DPP_FILE_COUNT and logs details to Boomi Process Log.
  */
@@ -34,13 +36,24 @@ if (filterPattern == null || filterPattern.trim().length() == 0) {
     filterPattern = filterPattern.trim()
 }
 
-boolean recursive = false
+int minDepth = 0
+int maxDepth = 0
+
 if (filterPattern.equals("**")) {
-    recursive = true
+    minDepth = 0
+    maxDepth = Integer.MAX_VALUE
     filterPattern = "*"
 } else if (filterPattern.startsWith("**/")) {
-    recursive = true
+    minDepth = 0
+    maxDepth = Integer.MAX_VALUE
     filterPattern = filterPattern.substring(3).trim()
+    if (filterPattern.length() == 0) {
+        filterPattern = "*"
+    }
+} else if (filterPattern.startsWith("*/")) {
+    minDepth = 1
+    maxDepth = 1
+    filterPattern = filterPattern.substring(2).trim()
     if (filterPattern.length() == 0) {
         filterPattern = "*"
     }
@@ -80,11 +93,17 @@ int fileCount = 0
 int skippedDirs = 0
 
 List dirsToScan = new ArrayList()
+List depthsToScan = new ArrayList()
 Set visitedDirs = new HashSet()
+
 dirsToScan.add(rootDir)
+depthsToScan.add(Integer.valueOf(0))
 
 while (!dirsToScan.isEmpty()) {
-    File currentDir = (File) dirsToScan.remove(dirsToScan.size() - 1)
+    int lastIdx = dirsToScan.size() - 1
+    File currentDir = (File) dirsToScan.remove(lastIdx)
+    int currentDepth = ((Integer) depthsToScan.remove(lastIdx)).intValue()
+
     String canonical = currentDir.getCanonicalPath()
     if (visitedDirs.contains(canonical)) {
         continue
@@ -96,13 +115,16 @@ while (!dirsToScan.isEmpty()) {
         for (int i = 0; i < entries.length; i++) {
             File entry = entries[i]
             if (entry.isFile()) {
-                if (regexPattern == null || regexPattern.matcher(entry.getName()).matches()) {
-                    fileCount++
+                if (currentDepth >= minDepth && currentDepth <= maxDepth) {
+                    if (regexPattern == null || regexPattern.matcher(entry.getName()).matches()) {
+                        fileCount++
+                    }
                 }
             } else if (entry.isDirectory()) {
                 skippedDirs++
-                if (recursive) {
+                if (currentDepth < maxDepth) {
                     dirsToScan.add(entry)
+                    depthsToScan.add(Integer.valueOf(currentDepth + 1))
                 }
             }
         }
@@ -110,10 +132,10 @@ while (!dirsToScan.isEmpty()) {
 }
 
 ExecutionUtil.setDynamicProcessProperty("DPP_FILE_COUNT", String.valueOf(fileCount), false)
-logger.info("scan_disk_directory: dir=" + dirPath + ", filter=" + filterPattern + ", recursive=" + recursive + ", fileCount=" + fileCount + ", dirsSeen=" + skippedDirs)
+logger.info("scan_disk_directory: dir=" + dirPath + ", filter=" + filterPattern + ", minDepth=" + minDepth + ", maxDepth=" + maxDepth + ", fileCount=" + fileCount + ", dirsSeen=" + skippedDirs)
 
 Properties outProps = (dataContext.getDataCount() > 0) ? dataContext.getProperties(0) : new Properties()
-String summary = "directory=" + dirPath + ", filter=" + filterPattern + ", recursive=" + recursive + ", fileCount=" + fileCount + ", dirsSeen=" + skippedDirs
+String summary = "directory=" + dirPath + ", filter=" + filterPattern + ", minDepth=" + minDepth + ", maxDepth=" + maxDepth + ", fileCount=" + fileCount + ", dirsSeen=" + skippedDirs
 
 dataContext.storeStream(
     new ByteArrayInputStream(summary.getBytes("UTF-8")),
