@@ -229,14 +229,35 @@ Map byServer = enabledTargets.groupBy { it.serverKey }
 Map scanCache = [:]  // Deduplicates identical (serverKey|dir|filter)
 Map resultsByIndex = [:]
 
+// Collect error summaries for Process Log & subject status tagging
+List errorList = []
+
 byServer.each { String serverKey, List serverTargets ->
     Map srv = servers[serverKey]
     if (srv == null) {
+        String msg = "Unknown serverKey: " + serverKey
+        errorList << msg
         serverTargets.each { t ->
             resultsByIndex[t] = [
                 processName  : t.processName,
                 mountLocation: t.directory,
-                fileCount    : "ERROR: Unknown serverKey " + serverKey,
+                fileCount    : "ERROR: " + msg,
+                threshold    : t.threshold,
+                status       : "ERROR"
+            ]
+        }
+        return
+    }
+
+    if (!srv.user || srv.user.toString().trim().isEmpty() || !srv.password || srv.password.toString().isEmpty()) {
+        String msg = "Missing credentials in Process Property for " + serverKey
+        errorList << msg
+        logger.severe(msg)
+        serverTargets.each { t ->
+            resultsByIndex[t] = [
+                processName  : t.processName,
+                mountLocation: t.directory,
+                fileCount    : "ERROR: " + msg,
                 threshold    : t.threshold,
                 status       : "ERROR"
             ]
@@ -261,7 +282,20 @@ byServer.each { String serverKey, List serverTargets ->
         }
 
         serverTargets.each { t ->
-            String dir = t.directory.toString().trim()
+            String dir = (t.directory != null) ? t.directory.toString().trim() : ""
+            if (dir.isEmpty()) {
+                String msg = "Directory path is empty for " + t.processName
+                errorList << msg
+                resultsByIndex[t] = [
+                    processName  : t.processName,
+                    mountLocation: "(empty)",
+                    fileCount    : "ERROR: " + msg,
+                    threshold    : t.threshold,
+                    status       : "ERROR"
+                ]
+                logger.severe(msg)
+                return
+            }
             String filter = (t.filter ?: "*").toString().trim()
             String cacheKey = "${serverKey}|${dir}|${filter}"
 
@@ -305,6 +339,7 @@ byServer.each { String serverKey, List serverTargets ->
                 if (msg.length() > 180) msg = msg.substring(0, 177) + "..."
                 Map res = [fileCount: "ERROR: " + msg, status: "ERROR"]
                 scanCache[cacheKey] = res
+                errorList << "${t.processName} (${dir}): ${msg}"
 
                 resultsByIndex[t] = [
                     processName  : t.processName,
@@ -313,12 +348,13 @@ byServer.each { String serverKey, List serverTargets ->
                     threshold    : t.threshold,
                     status       : "ERROR"
                 ]
-                logger.warning("Scan error for ${t.processName} (${dir}): ${msg}")
+                logger.severe("Scan error for ${t.processName} (${dir}): ${msg}")
             }
         }
     } catch (Exception connEx) {
         String msg = (connEx.message ?: connEx.toString()).replaceAll("\\s+", " ").trim()
         if (msg.length() > 180) msg = msg.substring(0, 177) + "..."
+        errorList << "Server ${serverKey} (${srv.host}): ${msg}"
         serverTargets.each { t ->
             resultsByIndex[t] = [
                 processName  : t.processName,
@@ -328,7 +364,7 @@ byServer.each { String serverKey, List serverTargets ->
                 status       : "ERROR"
             ]
         }
-        logger.warning("Connection error for server ${serverKey} (${srv.host}): ${msg}")
+        logger.severe("Connection error for server ${serverKey} (${srv.host}): ${msg}")
     } finally {
         if (sftpChannel != null && sftpChannel.isConnected()) {
             try { sftpChannel.disconnect() } catch (Exception ignored) {}
@@ -337,6 +373,15 @@ byServer.each { String serverKey, List serverTargets ->
             try { session.disconnect() } catch (Exception ignored) {}
         }
     }
+}
+
+// Set error tracking DPPs for downstream alerting & subject tagging
+if (!errorList.isEmpty()) {
+    ExecutionUtil.setDynamicProcessProperty("DPP_ERROR_ENCOUNTERED", "true", false)
+    ExecutionUtil.setDynamicProcessProperty("DPP_ERROR_MESSAGES", errorList.join("\n"), false)
+} else {
+    ExecutionUtil.setDynamicProcessProperty("DPP_ERROR_ENCOUNTERED", "false", false)
+    ExecutionUtil.setDynamicProcessProperty("DPP_ERROR_MESSAGES", "", false)
 }
 
 // Preserve original target ordering from targets list

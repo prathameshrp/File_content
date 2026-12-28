@@ -77,6 +77,29 @@ ExecutionUtil.setDynamicProcessProperty("DPP_EXECUTION_DURATION", durationText, 
 ExecutionUtil.setDynamicProcessProperty("DPP_WARNING_COUNT", String.valueOf(warnCount), false)
 ExecutionUtil.setDynamicProcessProperty("DPP_ERROR_COUNT", String.valueOf(errCount), false)
 
+String statusTag = "[OK]"
+if (errCount > 0) {
+    statusTag = "[ERROR - " + errCount + " Failed]"
+} else if (warnCount > 0) {
+    statusTag = "[WARNING - " + warnCount + " Exceeded]"
+}
+ExecutionUtil.setDynamicProcessProperty("DPP_STATUS_TAG", statusTag, false)
+
+// Update DPP_MAIL_SUBJECT if present so inbox shows [OK] / [WARNING] / [ERROR]
+String baseSubject = ExecutionUtil.getDynamicProcessProperty("DPP_MAIL_SUBJECT")
+if (baseSubject != null && !baseSubject.trim().isEmpty()) {
+    ExecutionUtil.setDynamicProcessProperty("DPP_MAIL_SUBJECT", statusTag + " " + baseSubject.trim(), false)
+}
+
+String alertBanner = ""
+if (errCount > 0 || warnCount > 0) {
+    String bg = (errCount > 0) ? "#fde8e8" : "#fef08a"
+    String bd = (errCount > 0) ? "#f5c2c7" : "#fde047"
+    alertBanner = "<div style=\"margin: 0 0 14px 0; padding: 10px 12px; background-color: ${bg}; border: 1px solid ${bd}; border-radius: 4px; font-size: 12px;\">" +
+                  "<strong>Attention:</strong> ${warnCount} location(s) exceeded threshold, ${errCount} location(s) reported errors." +
+                  "</div>"
+}
+
 String html = """<!DOCTYPE html>
 <html>
 <body style="margin:0; padding:16px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #222; background-color: #f6f8fa;">
@@ -89,6 +112,7 @@ String html = """<!DOCTYPE html>
     <div style="padding: 18px;">
       <p style="margin: 0 0 10px 0;">Hi Team,</p>
       <p style="margin: 0 0 14px 0;">Please find below today's automated daily file count summary across monitored Disk and SFTP locations:</p>
+      ${alertBanner}
 
       <table border="0" cellpadding="8" cellspacing="0" style="border-collapse: collapse; width: 100%; border: 1px solid #d0d7de;">
         <thead>

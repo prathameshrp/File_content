@@ -9,6 +9,7 @@ Reference guides, templates, and scripts for building a config-driven Boomi Inte
 ## Contents
 
 - [`docs/jsch_ssh_sftp_guide.md`](docs/jsch_ssh_sftp_guide.md) — **Final JSch Architecture (QA -> PROD + SFTP):** 4-shape Boomi setup using `JSch` SSH `find` + SFTP `ls` and HTML builder.
+- [`docs/error_handling_and_test_cases.md`](docs/error_handling_and_test_cases.md) — **Process Property Credentials, Senior-Grade Error Handling & Test Cases:** Extensible `PP_FileCount_Config`, Main + Subprocess `Try/Catch`/`Notify`/`Exception` patterns, and 7 executable test cases.
 - [`docs/TECHNICAL_DOCUMENTATION.md`](docs/TECHNICAL_DOCUMENTATION.md) — **Complete Technical Documentation:** Architecture diagrams, component inventory, `DPP_*` reference, maintenance runbook, Extensions/Schedule deployment guide, and troubleshooting.
 - [`docs/clean_start_walkthrough.md`](docs/clean_start_walkthrough.md) — **Clean Start-to-Finish Walkthrough:** Subprocess + Document Cache rebuild starting with `B168_process` and `B330_process`.
 - [`docs/fast_single_process_rebuild.md`](docs/fast_single_process_rebuild.md) — **Fastest Bulletproof Setup (1 Process, 0 Cache, 0 Maps):** Consolidated single-process rebuild for quick deployment.
