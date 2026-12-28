@@ -8,6 +8,7 @@ Reference guides, templates, and scripts for building a config-driven Boomi Inte
 
 ## Contents
 
+- [`docs/jsch_ssh_sftp_guide.md`](docs/jsch_ssh_sftp_guide.md) — **Final JSch Architecture (QA -> PROD + SFTP):** 4-shape Boomi setup using `JSch` SSH `find` + SFTP `ls` and HTML builder.
 - [`docs/TECHNICAL_DOCUMENTATION.md`](docs/TECHNICAL_DOCUMENTATION.md) — **Complete Technical Documentation:** Architecture diagrams, component inventory, `DPP_*` reference, maintenance runbook, Extensions/Schedule deployment guide, and troubleshooting.
 - [`docs/clean_start_walkthrough.md`](docs/clean_start_walkthrough.md) — **Clean Start-to-Finish Walkthrough:** Subprocess + Document Cache rebuild starting with `B168_process` and `B330_process`.
 - [`docs/fast_single_process_rebuild.md`](docs/fast_single_process_rebuild.md) — **Fastest Bulletproof Setup (1 Process, 0 Cache, 0 Maps):** Consolidated single-process rebuild for quick deployment.
@@ -28,6 +29,9 @@ Reference guides, templates, and scripts for building a config-driven Boomi Inte
 - [`scripts/init_crt_scan_props.groovy`](scripts/init_crt_scan_props.groovy) — Normalizes CRT row `DPP_*` properties and resets counters in `Pr_Sub_B469`.
 - [`scripts/increment_row_num.groovy`](scripts/increment_row_num.groovy) — Clears `DPP_LOC_NAME` / `DPP_PROCESS_NAME` and increments `DPP_ROW_NUM` for the CRT loop.
 - [`scripts/format_and_append_row.groovy`](scripts/format_and_append_row.groovy) — Formats one HTML `<tr>` row (yellow cell highlight on threshold breach, soft red on error) and appends to `DPP_HTML_ROWS`.
+- [`scripts/calc_execution_duration.groovy`](scripts/calc_execution_duration.groovy) — Computes elapsed execution time from `DPP_START_TIME_STR` into `DPP_EXECUTION_DURATION`.
+- [`scripts/jsch_collect_file_counts.groovy`](scripts/jsch_collect_file_counts.groovy) — Unified JSch collector (SSH `find | wc -l` + SFTP `ChannelSftp.ls` metadata-only) with 1-session-per-server grouping and scan deduplication.
+- [`scripts/jsch_build_html_report.groovy`](scripts/jsch_build_html_report.groovy) — Builds the full styled HTML report (timestamp, execution time, yellow threshold cell, red error cell, greeting, signature).
 - [`scripts/split_enabled_locations.groovy`](scripts/split_enabled_locations.groovy) — Splits config JSON array into 1 document per enabled location.
 - [`scripts/parse_location_config.groovy`](scripts/parse_location_config.groovy) — Sets per-location `DPP_*` properties and resets counters.
 - [`scripts/scan_disk_directory.groovy`](scripts/scan_disk_directory.groovy) — Read-only Java NIO Disk directory counter with wildcard filter support.
