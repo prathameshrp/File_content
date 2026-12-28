@@ -13,12 +13,60 @@ import com.boomi.execution.ExecutionUtil
  * Read-only local/shared Disk directory file counter.
  * - Compatible with BOTH Groovy 1.5 and Groovy 2.4 in Boomi.
  * - Reads DPP_DIR and DPP_FILTER:
- *     - "*.pdf"     -> top-level directory only (depth 0)
- *     - "*/*.pdf"   -> 1 subdirectory level below DPP_DIR only (depth 1)
- *     - "**/*.pdf"  -> recursive across DPP_DIR and all subdirectories (depth 0+)
+ *     - "*.pdf"              -> top-level directory only (depth 0)
+ *     - "*/*.pdf"            -> all subdirectories 1 level below DPP_DIR (depth 1)
+ *     - "{sub1,sub2}/*.pdf"  -> ONLY sub1 and sub2 subdirectories 1 level below (depth 1)
+ *     - "DOC*/*.zip"         -> ONLY subdirectories matching DOC* 1 level below (depth 1)
+ *     - "**/*.pdf"           -> recursive across DPP_DIR and all subdirectories (depth 0+)
  * - Counts regular files only (ignores directory entries; prevents symlink loops).
  * - Writes result to DPP_FILE_COUNT and logs details to Boomi Process Log.
  */
+
+String globToRegexPart(String glob) {
+    StringBuilder sb = new StringBuilder()
+    for (int j = 0; j < glob.length(); j++) {
+        char c = glob.charAt(j)
+        if (c == (char) '*') {
+            sb.append('.*')
+        } else if (c == (char) '?') {
+            sb.append('.')
+        } else if ('\\.[]{}()+-^$|'.indexOf((int) c) >= 0) {
+            sb.append('\\').append(c)
+        } else {
+            sb.append(c)
+        }
+    }
+    return sb.toString()
+}
+
+Pattern compileFilterPattern(String patternText) {
+    if (patternText == null || patternText.trim().length() == 0 || patternText.trim().equals("*")) {
+        return null
+    }
+    String p = patternText.trim()
+    if (p.startsWith("{") && p.endsWith("}") && p.length() > 2) {
+        String inner = p.substring(1, p.length() - 1)
+        String[] parts = inner.split(",")
+        StringBuilder alt = new StringBuilder("^(")
+        int added = 0
+        for (int k = 0; k < parts.length; k++) {
+            String part = parts[k].trim()
+            if (part.length() > 0) {
+                if (added > 0) {
+                    alt.append("|")
+                }
+                alt.append(globToRegexPart(part))
+                added++
+            }
+        }
+        alt.append(')$')
+        if (added > 0) {
+            return Pattern.compile(alt.toString())
+        }
+        return null
+    }
+    return Pattern.compile('^' + globToRegexPart(p) + '$')
+}
 
 Logger logger = ExecutionUtil.getBaseLogger()
 
@@ -38,6 +86,7 @@ if (filterPattern == null || filterPattern.trim().length() == 0) {
 
 int minDepth = 0
 int maxDepth = 0
+String subdirFilter = "*"
 
 if (filterPattern.equals("**")) {
     minDepth = 0
@@ -50,10 +99,15 @@ if (filterPattern.equals("**")) {
     if (filterPattern.length() == 0) {
         filterPattern = "*"
     }
-} else if (filterPattern.startsWith("*/")) {
+} else if (filterPattern.indexOf('/') >= 0) {
+    int slashIdx = filterPattern.indexOf('/')
     minDepth = 1
     maxDepth = 1
-    filterPattern = filterPattern.substring(2).trim()
+    subdirFilter = filterPattern.substring(0, slashIdx).trim()
+    if (subdirFilter.length() == 0) {
+        subdirFilter = "*"
+    }
+    filterPattern = filterPattern.substring(slashIdx + 1).trim()
     if (filterPattern.length() == 0) {
         filterPattern = "*"
     }
@@ -70,24 +124,8 @@ if (!rootDir.canRead()) {
     throw new RuntimeException("Read permission denied on directory: " + dirPath)
 }
 
-Pattern regexPattern = null
-if (!filterPattern.equals("*")) {
-    StringBuilder sb = new StringBuilder('^')
-    for (int j = 0; j < filterPattern.length(); j++) {
-        char c = filterPattern.charAt(j)
-        if (c == (char) '*') {
-            sb.append('.*')
-        } else if (c == (char) '?') {
-            sb.append('.')
-        } else if ('\\.[]{}()+-^$|'.indexOf((int) c) >= 0) {
-            sb.append('\\').append(c)
-        } else {
-            sb.append(c)
-        }
-    }
-    sb.append('$')
-    regexPattern = Pattern.compile(sb.toString())
-}
+Pattern regexPattern = compileFilterPattern(filterPattern)
+Pattern subdirPattern = compileFilterPattern(subdirFilter)
 
 int fileCount = 0
 int skippedDirs = 0
@@ -123,6 +161,11 @@ while (!dirsToScan.isEmpty()) {
             } else if (entry.isDirectory()) {
                 skippedDirs++
                 if (currentDepth < maxDepth) {
+                    if (currentDepth == 0 && subdirPattern != null) {
+                        if (!subdirPattern.matcher(entry.getName()).matches()) {
+                            continue
+                        }
+                    }
                     dirsToScan.add(entry)
                     depthsToScan.add(Integer.valueOf(currentDepth + 1))
                 }
@@ -132,10 +175,10 @@ while (!dirsToScan.isEmpty()) {
 }
 
 ExecutionUtil.setDynamicProcessProperty("DPP_FILE_COUNT", String.valueOf(fileCount), false)
-logger.info("scan_disk_directory: dir=" + dirPath + ", filter=" + filterPattern + ", minDepth=" + minDepth + ", maxDepth=" + maxDepth + ", fileCount=" + fileCount + ", dirsSeen=" + skippedDirs)
+logger.info("scan_disk_directory: dir=" + dirPath + ", subdirFilter=" + subdirFilter + ", filter=" + filterPattern + ", minDepth=" + minDepth + ", maxDepth=" + maxDepth + ", fileCount=" + fileCount + ", dirsSeen=" + skippedDirs)
 
 Properties outProps = (dataContext.getDataCount() > 0) ? dataContext.getProperties(0) : new Properties()
-String summary = "directory=" + dirPath + ", filter=" + filterPattern + ", minDepth=" + minDepth + ", maxDepth=" + maxDepth + ", fileCount=" + fileCount + ", dirsSeen=" + skippedDirs
+String summary = "directory=" + dirPath + ", subdirFilter=" + subdirFilter + ", filter=" + filterPattern + ", minDepth=" + minDepth + ", maxDepth=" + maxDepth + ", fileCount=" + fileCount + ", dirsSeen=" + skippedDirs
 
 dataContext.storeStream(
     new ByteArrayInputStream(summary.getBytes("UTF-8")),
