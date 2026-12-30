@@ -31,6 +31,7 @@ Reference guides, templates, and scripts for building a config-driven Boomi Inte
 - [`scripts/increment_row_num.groovy`](scripts/increment_row_num.groovy) — Clears `DPP_LOC_NAME` / `DPP_PROCESS_NAME` and increments `DPP_ROW_NUM` for the CRT loop.
 - [`scripts/format_and_append_row.groovy`](scripts/format_and_append_row.groovy) — Formats one HTML `<tr>` row (yellow cell highlight on threshold breach, soft red on error) and appends to `DPP_HTML_ROWS`.
 - [`scripts/calc_execution_duration.groovy`](scripts/calc_execution_duration.groovy) — Computes elapsed execution time from `DPP_START_TIME_STR` into `DPP_EXECUTION_DURATION`.
+- [`scripts/jsch_scan_single_directory.groovy`](scripts/jsch_scan_single_directory.groovy) — **Minimal Drop-In Replacement:** Replaces only the `DISK` shape inside `B469_SUB_Daily_FileCount_Monitoring_Scan` with JSch SSH `find | wc -l` (everything else stays unchanged).
 - [`scripts/jsch_collect_file_counts.groovy`](scripts/jsch_collect_file_counts.groovy) — Unified JSch collector (SSH `find | wc -l` + SFTP `ChannelSftp.ls` metadata-only) with 1-session-per-server grouping and scan deduplication.
 - [`scripts/jsch_build_html_report.groovy`](scripts/jsch_build_html_report.groovy) — Builds the full styled HTML report (timestamp, execution time, yellow threshold cell, red error cell, greeting, signature).
 - [`scripts/split_enabled_locations.groovy`](scripts/split_enabled_locations.groovy) — Splits config JSON array into 1 document per enabled location.
